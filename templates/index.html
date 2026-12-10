@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estimator Preț Mașini SH</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .card {
+            background: #1e293b;
+            padding: 32px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+        h1 { margin-top: 0; font-size: 1.5rem; text-align: center; }
+        label { display: block; margin-top: 14px; font-size: 0.9rem; color: #94a3b8; }
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        button {
+            width: 100%;
+            margin-top: 22px;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #3b82f6;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button:hover { background: #2563eb; }
+        .result {
+            margin-top: 24px;
+            padding: 16px;
+            border-radius: 8px;
+            background: #064e3b;
+            border: 1px solid #10b981;
+            text-align: center;
+        }
+        .result span { 
+            display: block; 
+            font-size: 1.8rem; 
+            font-weight: 700; 
+            color: #34d399; 
+            margin-top: 4px; 
+        }
+        .result .range {
+            margin-top: 8px;
+            font-size: 0.95rem;
+            color: #a7f3d0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Estimator Preț Mașini SH</h1>
+        <form method="POST">
+            <label for="make">Marcă</label>
+            <select id="make" name="make" required></select>
+
+            <label for="model">Model</label>
+            <select id="model" name="model" required></select>
+
+            <label for="year">An fabricație</label>
+            <input type="number" id="year" name="year" min="1995" max="2026"
+                   value="{{ form_data.get('first_registration_year', 2020) }}" required>
+
+            <label for="mileage">Kilometraj (km)</label>
+            <input type="number" id="mileage" name="mileage" min="0" max="600000"
+                   value="{{ form_data.get('mileage_km', 80000) }}" required>
+
+            <label for="power">Putere (CP)</label>
+            <input type="number" id="power" name="power" min="40" max="700"
+                   value="{{ form_data.get('power_hp', 150) }}" required>
+
+            <label for="fuel_type">Combustibil</label>
+            <select id="fuel_type" name="fuel_type" required>
+                {% for fuel in options.fuel_types %}
+                    <option value="{{ fuel }}" {% if form_data.get('fuel_type') == fuel %}selected{% endif %}>{{ fuel }}</option>
+                {% endfor %}
+            </select>
+
+            <label for="transmission">Cutie de viteze</label>
+            <select id="transmission" name="transmission" required>
+                {% for tr in options.transmissions %}
+                    <option value="{{ tr }}" {% if form_data.get('transmission') == tr %}selected{% endif %}>{{ tr }}</option>
+                {% endfor %}
+            </select>
+
+            <button type="submit">Estimează Prețul</button>
+        </form>
+
+        {% if prediction %}
+            <div class="result">
+                Preț estimat:
+                <span>{{ prediction }}</span>
+                <div class="range">Interval realist (±10%): {{ price_range }}</div>
+            </div>
+        {% endif %}
+    </div>
+
+<script id="app-data" type="application/json">
+        {{ {
+            "makeToModels": options.make_to_models,
+            "selectedMake": form_data.get('make', ''),
+            "selectedModel": form_data.get('model', '')
+        } | tojson }}
+    </script>
+
+    <script>
+        const appData = JSON.parse(document.getElementById("app-data").textContent);
+        const makeToModels = appData.makeToModels;
+        const selectedMake = appData.selectedMake;
+        const selectedModel = appData.selectedModel;
+
+        const makeSelect = document.getElementById("make");
+        const modelSelect = document.getElementById("model");
+
+        // Populăm dropdown-ul de mărci
+        Object.keys(makeToModels).sort().forEach(make => {
+            const opt = document.createElement("option");
+            opt.value = make;
+            opt.textContent = make;
+            if (make === selectedMake) opt.selected = true;
+            makeSelect.appendChild(opt);
+        });
+
+        // Actualizăm modelele când se schimbă marca
+        function updateModels() {
+            const models = makeToModels[makeSelect.value] || [];
+            modelSelect.innerHTML = "";
+            models.forEach(m => {
+                const opt = document.createElement("option");
+                opt.value = m;
+                opt.textContent = m;
+                if (m === selectedModel) opt.selected = true;
+                modelSelect.appendChild(opt);
+            });
+        }
+
+        makeSelect.addEventListener("change", updateModels);
+        updateModels();
+    </script>
+</body>
+</html>
