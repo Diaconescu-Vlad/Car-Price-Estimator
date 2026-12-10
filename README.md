@@ -1,4 +1,3 @@
-Markdown
 # Car Price Estimator
 
 Aplicație web (Flask + Scikit-Learn) care estimează prețul de piață al mașinilor second-hand pe baza a 7 caracteristici (`make`, `model`, `first_registration_year`, `mileage_km`, `power_hp`, `fuel_type`, `transmission`).
